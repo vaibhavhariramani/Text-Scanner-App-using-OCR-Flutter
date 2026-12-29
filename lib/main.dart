@@ -1,34 +1,30 @@
-import 'package:camera/camera.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:predictex/home.dart';
 
-List<CameraDescription> cameras = [];
+import 'home_page.dart';
+import 'recognizer.dart';
+import 'scan_store.dart';
 
-Future<void> main() async {
-  try {
-    WidgetsFlutterBinding.ensureInitialized();
-    cameras = await availableCameras();
-  } on CameraException catch (e) {
-    print(e);
-  }
-  SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle(
-    systemNavigationBarColor: Colors.black, // navigation bar color
-    statusBarColor: Colors.black, // status bar color
-  ));
-  runApp(MyApp());
-}
+void main() => runApp(TextScannerApp(store: ScanStore(), reader: MlKitReader()));
 
-class MyApp extends StatelessWidget {
+class TextScannerApp extends StatelessWidget {
+  const TextScannerApp({super.key, required this.store, required this.reader});
+
+  final ScanStore store;
+  final TextReader reader;
+
+  ThemeData _theme(Brightness brightness) => ThemeData(
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF2F5BEA),
+          brightness: brightness,
+        ),
+      );
+
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        primarySwatch: Colors.blue,
-      ),
-      home: Home(),
-    );
-  }
+  Widget build(BuildContext context) => MaterialApp(
+        title: 'Text Scanner',
+        debugShowCheckedModeBanner: false,
+        theme: _theme(Brightness.light),
+        darkTheme: _theme(Brightness.dark),
+        home: HomePage(store: store, reader: reader),
+      );
 }
